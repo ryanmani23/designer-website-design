@@ -290,7 +290,11 @@ function slateSwatch(s, i) {
         </button>`;
 }
 
-function slatePanel(s, i) {
+function slatePanel(s, i, lw = false) {
+  // lw: the Lightweight Slate page reuses this picker (Jack, Nov 30: every stone
+  // we install can be laid lightweight). Sizes and per-thickness weights here are
+  // for a traditional roof, so that page leaves them out and links to the full
+  // details on the Natural Slate page instead.
   // Left column: the supplier's studio photo of a single slate (Be Natural), and
   // our own roofs in that stone, linked to the portfolio. Stones without a studio
   // photo yet (Vermont Unfading Gray) lead with our first roof instead.
@@ -310,9 +314,9 @@ function slatePanel(s, i) {
           ${onRoof}
         </div>`;
   const facts = [
-    ["Location", s.location], ["Color", s.color], ["Sizes", s.sizes], ["Standards", s.cert],
+    ["Location", s.location], ["Color", s.color], ["Sizes", lw ? null : s.sizes], ["Standards", s.cert],
   ].filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("\n            ");
-  const weights = s.weights ? `
+  const weights = s.weights && !lw ? `
           <div class="mp-spec-block">
             <span class="mp-label">Thickness and weight</span>
             <ul class="mp-spec-weights">${s.weights.map(([t, w]) => `<li><span>${t}</span><span>${w}</span></li>`).join("")}</ul>
@@ -338,7 +342,8 @@ function slatePanel(s, i) {
           <div class="mp-spec-block">
             <span class="mp-label">Characteristics</span>
             <ul class="mp-spec-traits">${s.traits.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-          </div>${weights}${lab}
+          </div>${weights}${lab}${lw ? `
+          <p class="mp-note"><a href="materials/natural-slate#slate-${s.id}">Sizes, weights and more on the Natural Slate page →</a></p>` : ""}
         </div>
       </article>`;
 }
@@ -418,7 +423,7 @@ function naturalSlatePage() {
   <div class="mp-swatches">
         ${SLATES.map(slateSwatch).join("\n        ")}
   </div>
-  <div class="mp-specs">${SLATES.map(slatePanel).join("")}
+  <div class="mp-specs">${SLATES.map((s, i) => slatePanel(s, i)).join("")}
   </div>
   <p class="mp-credit">Slate photography courtesy of Be Natural and Slate Valley Supply.</p>
   <div class="mp-proof">
@@ -1180,6 +1185,21 @@ function lightweightSlatePage() {
   <p class="mp-readmore">Read more: <a href="blog/what-makes-a-roofing-slate">What makes a roofing slate</a>.</p>
 </section>
 
+<section class="mp-section mp-slates" id="our-slate">
+  ${head("Choose Your Stone", "Every stone we install, <em>laid lightweight</em>", "All nine of our slates and phyllites, Spanish and American, can go on as a lightweight roof. Choose a stone to see where it comes from, how it looks on our roofs, and its laboratory results.")}
+  <div class="mp-tabs" role="group" aria-label="Filter by origin">
+    <button type="button" class="mp-tab" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" class="mp-tab" data-filter="spain" aria-pressed="false">Spanish</button>
+    <button type="button" class="mp-tab" data-filter="us" aria-pressed="false">Vermont &amp; New York</button>
+  </div>
+  <div class="mp-swatches">
+        ${SLATES.map(slateSwatch).join("\n        ")}
+  </div>
+  <div class="mp-specs">${SLATES.map((s, i) => slatePanel(s, i, true)).join("")}
+  </div>
+  <p class="mp-credit">Slate photography courtesy of Be Natural and Slate Valley Supply.</p>
+</section>
+
 <section class="mp-section mp-lw-std">
   <span class="eyebrow mp-eyebrow mp-center-eyebrow">The Standard</span>
   <h2 class="mp-statement-h">S1 natural slate, nothing less</h2>
@@ -1236,6 +1256,7 @@ ${moreMaterials("lightweight-slate")}`;
     h1: "Real S1 slate, <em>at a fraction of the weight.</em>",
     sub: "Quarried, split and hand-selected natural slate on a lighter system. From the street it reads as traditional slate. On the rafters it weighs roughly a third less.",
     body,
+    extraJs: SLATE_JS,
   });
 }
 
