@@ -10,6 +10,7 @@ function App() {
         title="About Priority Designer"
         image="assets/about/team.webp"
         imagePosition="center 32%"
+        mobileFit="assets/about/team-mobile.webp"
       />
       <Ethos />
       <ServiceArea />

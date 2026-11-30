@@ -477,8 +477,6 @@ function HeroSlides({ revealed }) {
         <div className="hero-sub">
           Slate <span className="dot">·</span> Clay Tile <span className="dot">·</span> Copper
         </div>
-        {/* Jack's Nov brief, homepage #1: a plain-text headline under the tagline (also gives Google real words). */}
-        <p className="hero-lede">Natural slate, clay tile and copper roofs for historic and estate homes across Dallas–Fort{"\u00a0"}Worth, St.{"\u00a0"}Louis and beyond.</p>
         <div className="hero-slides-caption" aria-live="polite">{slides[active].name}</div>
       </div>
       <div className="scroll-tag">
@@ -736,7 +734,7 @@ function CopperWalkway() {
     </a>);
 }
 
-function Manufacturers({ banner = "partners", medallion = false }) {
+function Manufacturers({ banner = "partners", medallion = false, lede = false }) {
   return (
     <section className="section section-light materials" id="manufacturers" data-screen-label="Manufacturer Partnerships">
       <div className="section-head">
@@ -745,6 +743,10 @@ function Manufacturers({ banner = "partners", medallion = false }) {
           <h2>Materials That Can <em>Recreate the Irreplaceable</em></h2>
         </div>
         <div className="right">
+          {/* Jack's Nov brief, homepage #1 (the plain-text line for Google). It sat
+              under the hero tagline until Nov 30; moved here after sales-team
+              feedback that the hero was cleaner without it. Homepage only. */}
+          {lede && <>We build natural slate, clay tile and copper roofs for historic and estate homes across Dallas–Fort{"\u00a0"}Worth, St.{"\u00a0"}Louis and beyond. </>}
           Estate and Historic restoration requires manufacturers willing to do what no mass-market supplier will: recreate discontinued molds, manufacture bespoke profiles, and guarantee results that hold up to preservation review for the next generation. These are the partners we trust with that work.
         </div>
       </div>
@@ -1634,7 +1636,7 @@ function Footer() {
 
 }
 
-function PageHero({ title, eyebrow, sub, image, imagePosition }) {
+function PageHero({ title, eyebrow, sub, image, imagePosition, mobileFit }) {
   // Subpages never mount the home Hero, but :root sets --hero-inset to 28px
   // (used by Hero's framed-edge animation). On subpages we need it at 0 so
   // the nav doesn't render with a 28px gap above it.
@@ -1648,7 +1650,10 @@ function PageHero({ title, eyebrow, sub, image, imagePosition }) {
     };
   }, []);
   return (
-    <section className="page-hero" data-nav-theme="dark" style={image ? { backgroundImage: `url("${image}")`, ...(imagePosition ? { backgroundPosition: imagePosition } : {}) } : {}}>
+    <section className={`page-hero${mobileFit ? " has-fit" : ""}`} data-nav-theme="dark" style={image ? { backgroundImage: `url("${image}")`, ...(imagePosition ? { backgroundPosition: imagePosition } : {}) } : {}}>
+      {/* mobileFit: on phones show this image whole, full width, with the title
+          below it instead of cropping it to fill the screen (About team photo). */}
+      {mobileFit && <img className="page-hero-fit" src={mobileFit} alt="" aria-hidden="true" />}
       {image && <div className="page-hero-img-scrim" />}
       <div className="page-hero-inner">
         {eyebrow && <span className="page-hero-eyebrow eyebrow">{eyebrow}</span>}

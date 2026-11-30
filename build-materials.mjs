@@ -794,7 +794,7 @@ ${moreMaterials("ludowici")}`;
     heroMobile: "assets/projects/holy-trinity-clay/01-mobile.webp",
     crumb: "Ludowici",
     eyebrow: "Ludowici · Clay Roof Tile",
-    h1: "America's oldest clay roof tile, <em>still made in Ohio.</em>",
+    h1: "America's oldest clay roof tile, <em>still in production.</em>",
     sub: "Ludowici has fired clay roof tile in New Lexington, Ohio for more than a century. We install the full line, and use it to match historic roofs that no other tile can.",
     body,
   });
