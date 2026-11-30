@@ -106,6 +106,22 @@ const SLATES = [
     ],
   },
   {
+    // Cut sheet from Slate Valley Supply (Lucas Severance, Jack forwarded 2026-11-30).
+    // Sheet names no quarry town, only Vermont. Its lab figures match the Unfading
+    // Gray sheet exactly; flagged to Ryan to confirm with Slate Valley.
+    id: "vermont-semi-weathering-gray", group: "us", name: "Vermont Semi-Weathering Gray", origin: "Vermont", swatch: "#6A6A6A",
+    location: "Vermont", color: "Semi-weathering gray, from clear to small black markings, turning bronze and buff over time",
+    cert: "S1 grade, ASTM C406.",
+    traits: ["Weathers to bronze and buff tones over time", "Smooth to medium texture", "A favorite when earth tones are wanted on the roof"],
+    tests: [
+      ["Grade (ASTM C406)", "S1"],
+      ["Breaking load", "913 lb at 0.284 in. thick"],
+      ["Water absorption", "0.207%"],
+      ["Depth of softening", "0.0007 in."],
+    ],
+    labNote: "Results as published by Slate Valley Supply. S1 is the highest service-life grade in ASTM C406. Sizes and weights for this color are on their way; ask us and we will send them.",
+  },
+  {
     id: "vermont-purple", group: "us", name: "Vermont Purple", origin: "Wells, Vermont", swatch: "#5A3E4A",
     location: "Wells, Vermont", color: "Unfading purple, at times nearly burgundy", sizes: "12 x 8 in. to 24 x 14 in.",
     traits: ["Close match for Welsh slate", "May show occasional green marks"],
@@ -123,6 +139,20 @@ const SLATES = [
     weights: VT2, tests: tests("46.9 N/mm² transverse, 65.0 N/mm² longitudinal", "0.6%", "W1, 0.23%", "0.0%"),
     cert: "Certified to EN 12326-1 and ASTM C406.",
     roofs: [{ slug: "dallas-vermont-green-slate", caption: "Vermont Unfading Green on one of our Dallas roofs" }],
+  },
+  {
+    // Cut sheet from Slate Valley Supply (Lucas Severance, Jack forwarded 2026-11-30).
+    id: "vermont-semi-weathering-gray-green", group: "us", name: "Vermont Semi-Weathering Gray/Green", origin: "Vermont", swatch: "#6C716B",
+    location: "Vermont", color: "Soft gray-green, semi-weathering, turning buff and tan over time",
+    cert: "S1 grade, ASTM C406.",
+    traits: ["Historically one of the most popular slate colors", "Weathers to buff and tan tones over time"],
+    tests: [
+      ["Grade (ASTM C406)", "S1"],
+      ["Breaking load", "683 lb at 0.251 in. thick"],
+      ["Water absorption", "0.195%"],
+      ["Depth of softening", "0.0004 in."],
+    ],
+    labNote: "Results as published by Slate Valley Supply. S1 is the highest service-life grade in ASTM C406. Sizes and weights for this color are on their way; ask us and we will send them.",
   },
   {
     id: "new-york-red", group: "us", name: "New York Unfading Red", origin: "Slate Valley, NY and VT", swatch: "#8A4A3F",
@@ -414,7 +444,7 @@ function naturalSlatePage() {
 </section>
 
 <section class="mp-section mp-section-cream mp-slates" id="our-slate">
-  ${head("The Stone We Install", "Nine stones, <em>from quarries we know</em>", "Spanish slate and phyllite from Galicia through Be Natural, and American slate from Vermont and New York through Slate Valley Supply. Phyllite is slate taken further: the same rock under more heat and pressure, with a fine sheen. Choose a stone to see where it comes from, its sizes and weights, and its laboratory results.")}
+  ${head("The Stone We Install", "Eleven stones, <em>from quarries we know</em>", "Spanish slate and phyllite from Galicia through Be Natural, and American slate from Vermont and New York through Slate Valley Supply. Phyllite is slate taken further: the same rock under more heat and pressure, with a fine sheen. Choose a stone to see where it comes from, its sizes and weights, and its laboratory results.")}
   <div class="mp-tabs" role="group" aria-label="Filter by origin">
     <button type="button" class="mp-tab" data-filter="all" aria-pressed="true">All</button>
     <button type="button" class="mp-tab" data-filter="spain" aria-pressed="false">Spanish</button>
@@ -1186,7 +1216,7 @@ function lightweightSlatePage() {
 </section>
 
 <section class="mp-section mp-slates" id="our-slate">
-  ${head("Choose Your Stone", "Every stone we install, <em>laid lightweight</em>", "All nine of our slates and phyllites, Spanish and American, can go on as a lightweight roof. Choose a stone to see where it comes from, how it looks on our roofs, and its laboratory results.")}
+  ${head("Choose Your Stone", "Every stone we install, <em>laid lightweight</em>", "All eleven of our slates and phyllites, Spanish and American, can go on as a lightweight roof. Choose a stone to see where it comes from, how it looks on our roofs, and its laboratory results.")}
   <div class="mp-tabs" role="group" aria-label="Filter by origin">
     <button type="button" class="mp-tab" data-filter="all" aria-pressed="true">All</button>
     <button type="button" class="mp-tab" data-filter="spain" aria-pressed="false">Spanish</button>
