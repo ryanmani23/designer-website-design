@@ -719,19 +719,24 @@ function ManufacturerCell({ m, index }) {
 // opens the Copper page, which leads with the full walkway photo. Desktop: a
 // vertical spine between the two columns. Phones: a horizontal band between
 // cards 2 and 3 (it is rendered in that DOM position for exactly this reason).
+// Caption so the walkway explains itself (Ryan, Dec 3: "you wouldn't know what it is").
+const WALK_CAPTION = "The walkway between our partners is a copper breezeway we built in Maple Bluff, Wisconsin.";
+
 function CopperWalkway() {
-  // "A" = the photo as shot (one arm still has loose deck boards). "B" = the
-  // clean arm mirrored onto the other side; built for comparison, not used
-  // unless Ryan/Jack choose it.
-  const v = "A";
+  // Dec 3 (Ryan): four-way walkway. Desktop: the landing sits where the gaps
+  // between the four cards cross, and its arms run down both gaps (repeating
+  // tiles cut from the clean arm, fading out at the grid edges), so the cards
+  // read as the garden beds between the paths. Phones: none (Ryan, Dec 3: a
+  // single column has no gaps for it to run through).
   return (
-    <a className="mat-walkway" href="materials/copper" aria-label="Copper: see the copper walkway and the rest of our copper work">
-      <picture>
-        <source media="(max-width: 720px)" srcSet={`assets/materials/copper-walkway/walkway-${v}-h.webp`} />
-        <img src={`assets/materials/copper-walkway/walkway-${v}-v.webp`} alt="" width="358" height="1028" loading="lazy" />
-      </picture>
-      <span className="mat-walkway-label">Copper →</span>
-    </a>);
+      <span className="mat-walk4">
+        <span className="mat-walk4-x" aria-hidden="true" />
+        <span className="mat-walk4-y" aria-hidden="true" />
+        <a className="mat-walk4-hub" href="materials/copper" aria-label="Copper: see the copper walkway and the rest of our copper work">
+          <img src="assets/materials/copper-walkway/walk4-hub.webp" alt="" width="369" height="358" loading="lazy" />
+          <span className="mat-walkway-label">Copper →</span>
+        </a>
+      </span>);
 }
 
 function Manufacturers({ banner = "partners", medallion = false, lede = false }) {
@@ -769,6 +774,7 @@ function Manufacturers({ banner = "partners", medallion = false, lede = false })
           </React.Fragment>
         )}
       </div>
+      {medallion && <p className="mat-walk-caption">{WALK_CAPTION} <a href="materials/copper">See our copper work →</a></p>}
 
       <div className="mat-foot">
         <p>
