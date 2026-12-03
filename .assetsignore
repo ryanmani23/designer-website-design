@@ -23,6 +23,7 @@ worker
 /build-blog.mjs
 /build-materials.mjs
 /build-projects.mjs
+/prerender.mjs
 /styles.css
 /*.jsx
 

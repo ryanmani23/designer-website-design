@@ -13,6 +13,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { buildBlog } from "./build-blog.mjs";
 import { buildMaterials } from "./build-materials.mjs";
 import { buildProjects } from "./build-projects.mjs";
+import { prerenderPage } from "./prerender.mjs";
 
 const OUT = "dist";
 const SITE = "https://prioritydesigner.com";
@@ -121,6 +122,14 @@ async function buildAll() {
     }),
   );
   await Promise.all(tasks);
+  // Prerender the React pages into their .html so crawlers that don't run
+  // JavaScript see the real content (see prerender.mjs). Runs last: the home
+  // and blog pages read dist/blog-articles.js, which buildBlog writes.
+  for (const [name, files] of Object.entries(PAGES)) {
+    const extraScripts = name === "index" || name === "blog" ? [`${OUT}/blog-articles.js`] : [];
+    const bytes = await prerenderPage(name, files, { extraScripts });
+    console.log(`  ${name}.html prerendered  ${(bytes / 1024).toFixed(1)} KB`);
+  }
 }
 
 const watch = process.argv.includes("--watch");
