@@ -107,7 +107,7 @@ const PROJECTS = [
     tag: "Natural Slate · Vermont",
     type: "Slate",
     desc: "A stone Tudor in Maple Bluff, Wisconsin, re-roofed in Vermont slate with copper gutters, valleys and flashings throughout.",
-    longDesc: "A stone and half-timbered Tudor in Maple Bluff, Wisconsin, re-roofed in natural Vermont slate. Every gutter, downspout, valley and flashing is copper, along with the copper roof over the breezeway that links the courtyard wing to the house.",
+    longDesc: "A stone and half-timbered Tudor in Maple Bluff, Wisconsin, re-roofed in natural Vermont slate. Every gutter, downspout, valley and flashing is copper, along with the copper trim on the rooftop walkway over the glass gallery that links the house to its conservatory.",
     image: "assets/projects/maple-bluff-vermont-slate/sp-01.webp",
     gallery: [],
   },

@@ -713,14 +713,15 @@ function ManufacturerCell({ m, index }) {
     </Tag>);
 }
 
-// Copper walkway (Jack, Nov 24 call): the copper breezeway from the Maple Bluff
+// Copper walkway (Jack, Nov 24 call): the copper-trimmed rooftop walkway (not a
+// breezeway: it is the roof deck of an enclosed glass gallery) from the Maple Bluff
 // job, shot straight down, cut out along its copper edge and run through the gap
 // between the four partner cards so it "connects the four tabs". Clicking it
 // opens the Copper page, which leads with the full walkway photo. Desktop: a
 // vertical spine between the two columns. Phones: a horizontal band between
 // cards 2 and 3 (it is rendered in that DOM position for exactly this reason).
 // Caption so the walkway explains itself (Ryan, Dec 3: "you wouldn't know what it is").
-const WALK_CAPTION = "The walkway between our partners is a copper breezeway we built in Maple Bluff, Wisconsin.";
+const WALK_CAPTION = "The walkway between our partners is a rooftop walkway we trimmed in copper in Maple Bluff, Wisconsin.";
 
 function CopperWalkway() {
   // Dec 3 (Ryan): four-way walkway. Desktop: the landing sits where the gaps
