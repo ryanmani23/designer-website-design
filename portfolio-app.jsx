@@ -3,6 +3,7 @@
 const AREA_LINKS = [
   { href: "areas/highland-park", kind: "Texas", name: "Highland Park & University Park", line: "Slate and copper on Park Cities homes", image: "assets/projects/highland-park-variegated-slate-copper/01.webp" },
   { href: "areas/st-louis", kind: "Missouri", name: "St. Louis", line: "Historic clay tile and slate, matched and rebuilt", image: "assets/projects/st-louis-central-west-end-clay/02.webp" },
+  { href: "areas/colorado-springs", kind: "Colorado", name: "Colorado Springs", line: "Slate, clay tile and copper for the Front Range", image: "assets/projects/highland-park-variegated-slate-copper/02.webp" },
 ];
 function AreaLinks() {
   return (
@@ -10,7 +11,7 @@ function AreaLinks() {
       <div className="mp-explore-head">
         <div>
           <span className="mp-label">Browse by Area</span>
-          <h2>Where we work most</h2>
+          <h2>Where we work</h2>
         </div>
       </div>
       <div className="mp-explore-row">

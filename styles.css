@@ -4061,6 +4061,17 @@ a.btn-copper {
   color: rgba(26,24,20,0.68); line-height: 1.75;
 }
 
+/* Area-page FAQ (build-projects.mjs faqSection): the same look as the
+   Discontinued FAQ, as a no-JS <details> accordion with H3 questions. */
+.pj-faq summary { list-style: none; cursor: pointer; }
+.pj-faq summary::-webkit-details-marker { display: none; }
+.pj-faq .disc-faq-q h3 { font: inherit; color: inherit; margin: 0; }
+.pj-faq details[open] .disc-faq-q { color: var(--copper-600); }
+.pj-faq .disc-faq-icon::before { content: "+"; }
+.pj-faq details[open] .disc-faq-icon::before { content: "\2212"; }
+.pj-faq .disc-faq-a a { color: var(--copper-600); border-bottom: 1px solid rgba(160,98,42,0.35); }
+.pj-hero-call { display: inline-block; margin-top: 12px; color: var(--cream-50); border-bottom: 1px solid rgba(232,196,154,0.6); }
+
 /* ---------- featured article (blog) ---------- */
 .featured-article {
   position: relative; min-height: 62vh;

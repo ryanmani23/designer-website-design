@@ -84,7 +84,7 @@ function materialsFor(p) {
 }
 
 const AREA_OF = { "Highland Park, TX": "highland-park", "University Park, TX": "highland-park", "St. Louis, MO": "st-louis" };
-const AREA_NAME = { "highland-park": "Highland Park & University Park", "st-louis": "St. Louis" };
+const AREA_NAME = { "highland-park": "Highland Park & University Park", "st-louis": "St. Louis", "colorado-springs": "Colorado Springs" };
 
 const pageSlug = (p) => p.pageSlug || p.slug;
 const gallery = (p) => (p.gallery && p.gallery.length ? p.gallery : [p.image]);
@@ -230,17 +230,50 @@ ${projectCards(more, nearby.length ? `More roofs nearby` : `More projects like t
 
 // --- area hub -----------------------------------------------------------------
 
+// FAQ block in an area doc: everything between {{faq}} and {{/faq}}, written as
+// "## Section heading" then "### Question" + answer paragraphs. Rendered as a
+// no-JS <details> accordion in the Discontinued page's FAQ styles, and mirrored
+// into FAQPage JSON-LD (the schema text is the visible answer text, exactly).
+function parseFaq(src) {
+  const heading = (src.match(/^##\s+(.+)$/m) || [])[1] || "Questions";
+  const items = src.split(/^###\s+/m).slice(1).map((chunk) => {
+    const nl = chunk.indexOf("\n");
+    return { q: chunk.slice(0, nl).trim(), a: chunk.slice(nl + 1).trim() };
+  }).filter((it) => it.q && it.a);
+  return { heading, items };
+}
+const plain = (md) => marked.parse(md).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+
+function faqSection({ heading, items }) {
+  return `
+<section class="disc-faq pj-faq" aria-label="${esc(heading)}">
+  <div class="disc-faq-head">
+    <span class="eyebrow">Questions</span>
+    <h2>${esc(heading)}</h2>
+  </div>
+  <div class="disc-faq-list">${items.map((it) => `
+    <details class="disc-faq-item">
+      <summary class="disc-faq-q"><h3>${esc(it.q)}</h3><span class="disc-faq-icon" aria-hidden="true"></span></summary>
+      <div class="disc-faq-a">${marked.parse(it.a)}</div>
+    </details>`).join("")}
+  </div>
+</section>`;
+}
+
 function areaPage(doc, all) {
   const d = doc.data;
   const locs = (d.locs || "").split(";").map((s) => s.trim());
   const list = all.filter((p) => locs.includes(p.loc));
   const mats = (d.materials || "").split(",").map((s) => s.trim()).filter(Boolean);
-  const parts = doc.body.split(/\{\{(projects|materials)\}\}/);
+  let faq = null;
+  const src = doc.body.replace(/\{\{faq\}\}([\s\S]*?)\{\{\/faq\}\}/, (_, block) => { faq = parseFaq(block); return "{{faqblock}}"; });
+  const parts = src.split(/\{\{(projects|materials|faqblock)\}\}/);
   let body = "";
   for (let i = 0; i < parts.length; i++) {
     const part = parts[i];
     if (part === "projects") body += projectCards(list, `Roofs we've built in ${esc(AREA_NAME[doc.slug] || d.place)}`);
     else if (part === "materials") body += materialCards(mats).replace("What went into this work", "The materials we use here");
+    else if (part === "faqblock") body += faq && faq.items.length ? faqSection(faq) : "";
     else if (part.trim()) body += `\n<section class="mp-section pj-area-copy"><div class="pj-prose">${marked.parse(part.trim())}</div></section>`;
   }
   const service = {
@@ -252,13 +285,44 @@ function areaPage(doc, all) {
     areaServed: { "@type": "Place", name: d.place },
     provider: { "@id": ORG_ID, "@type": "RoofingContractor", name: "Priority Designer", url: `${SITE}/` },
   };
+  const extra = [service];
+  // Optional local entity for a service-area page (Colorado Springs): no street
+  // address, ever; `served:` lists the communities; `phone:` (E.164) is added
+  // only once a local number exists.
+  if (d.served) {
+    const offers = (d.offers || "").split(";").map((x) => x.trim()).filter(Boolean);
+    extra.push({
+      "@context": "https://schema.org",
+      "@type": "RoofingContractor",
+      "@id": `${SITE}/areas/${doc.slug}#local`,
+      name: d.businessName || "Priority Designer · Slate & Tile",
+      url: `${SITE}/areas/${doc.slug}`,
+      ...(d.phone ? { telephone: d.phone } : {}),
+      ...(d.email ? { email: d.email } : {}),
+      image: `${SITE}/${d.hero}`,
+      parentOrganization: { "@id": ORG_ID },
+      areaServed: d.served.split(";").map((x) => x.trim()).filter(Boolean).map((name) => ({ "@type": "Place", name })),
+      ...(offers.length ? { makesOffer: offers.map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })) } : {}),
+    });
+  }
+  if (faq && faq.items.length) {
+    extra.push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faq.items.map((it) => ({ "@type": "Question", name: it.q, acceptedAnswer: { "@type": "Answer", text: plain(it.a) } })),
+    });
+  }
+  // Local phone under the hero sub, once a number exists (`phone` E.164, `phoneLabel` display).
+  const sub = d.phone && d.phoneLabel
+    ? `${d.sub} <a class="pj-hero-call" href="tel:${d.phone}">Call ${esc(d.phoneLabel)}</a>`
+    : d.sub;
   return shell({
     slug: doc.slug, title: d.title, description: d.description,
     heroImage: d.hero, heroPos: d.heroPos || "center",
     crumb: AREA_NAME[doc.slug] || d.eyebrow,
-    eyebrow: d.eyebrow, h1: d.h1, sub: d.sub,
+    eyebrow: d.eyebrow, h1: d.h1, sub,
     body, section: AREAS, navActive: "portfolio.html",
-    extraSchema: [service],
+    extraSchema: extra,
   });
 }
 
