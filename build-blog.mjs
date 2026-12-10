@@ -150,7 +150,8 @@ export function footerMarkup() {
     </div>
     <div class="footer-col">
       <span class="footer-head">Visit</span>
-      <span class="footer-line-soft">Dallas–Fort Worth Metroplex</span>
+      <span class="footer-line-soft">1420 W Mockingbird Ln, Suite 460</span>
+      <span class="footer-line-soft">Dallas, TX 75247</span>
       <span class="footer-line-soft">Showroom by appointment</span>
       <a class="footer-review" href="${GBP_REVIEW_URL}" target="_blank" rel="noopener noreferrer">
         <span class="footer-review-g">${G_SVG(22)}</span>
@@ -291,6 +292,7 @@ function pageHtml(article, others) {
       ? { "@type": "Person", name: article.author }
       : { "@type": "Organization", name: BRAND, url: SITE + "/" },
     publisher: {
+      "@id": `${SITE}/#organization`,
       "@type": "Organization",
       name: BRAND,
       logo: { "@type": "ImageObject", url: `${SITE}/assets/logo-mark-512.png` },

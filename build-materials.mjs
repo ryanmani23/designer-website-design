@@ -193,6 +193,9 @@ export function shell({ slug, title, description, heroImage, heroMobile, heroPos
       { "@type": "ListItem", position: 3, name: crumb, item: url },
     ],
   };
+  // Tie every generated page to the one business entity on the homepage.
+  const webPage = { "@context": "https://schema.org", "@type": "WebPage", "@id": url, url, name: title, publisher: { "@id": `${SITE}/#organization` } };
+  extraSchema = [webPage, ...extraSchema];
   return `<!doctype html>
 <html lang="en">
 <head>

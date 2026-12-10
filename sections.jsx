@@ -1604,7 +1604,10 @@ function Footer() {
         </div>
         <div className="footer-col">
           <span className="footer-head">Visit</span>
-          <span className="footer-line-soft">Dallas–Fort Worth Metroplex</span>
+          {/* Dec 2026: the address is now shown (it was only in the schema), matching the
+              Google profile and the homepage RoofingContractor entity exactly. */}
+          <span className="footer-line-soft">1420 W Mockingbird Ln, Suite 460</span>
+          <span className="footer-line-soft">Dallas, TX 75247</span>
           <span className="footer-line-soft">Showroom by appointment</span>
           <a className="footer-review" href={GBP_REVIEW_URL} target="_blank" rel="noopener noreferrer">
             <span className="footer-review-g"><GoogleGlyph size={22} /></span>

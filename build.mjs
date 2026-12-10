@@ -10,6 +10,8 @@
 
 import * as esbuild from "esbuild";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { buildBlog } from "./build-blog.mjs";
 import { buildMaterials } from "./build-materials.mjs";
 import { buildProjects } from "./build-projects.mjs";
@@ -74,6 +76,49 @@ async function buildCss() {
   return result.code.length;
 }
 
+// --- sitemap <lastmod> (Dec 2026) -------------------------------------------
+// Every URL gets a real last-modified date. sitemap-dates.json (tracked) keeps
+// a hash of each page's own content (title, description and body, minus the
+// sitewide nav, footer and scripts, so a nav or footer edit doesn't re-date
+// every page); when the hash changes, the date becomes today. A page seen for
+// the first time is seeded from git: its .html if tracked, otherwise the
+// source it's built from. Never stamp everything with the build date: AI and
+// search crawlers read lastmod as "this changed", and a false one erodes trust.
+const DATES_FILE = "sitemap-dates.json";
+const today = () => new Date().toISOString().slice(0, 10);
+function gitDate(args) {
+  try { return execFileSync("git", ["log", "-1", "--format=%cs", ...args], { encoding: "utf8" }).trim() || null; }
+  catch { return null; }
+}
+async function contentHash(file) {
+  let html;
+  try { html = await readFile(file, "utf8"); } catch { return null; }
+  const title = (html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "";
+  const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "";
+  const body = (html.split(/<body[^>]*>/)[1] || html)
+    .replace(/<script[\s\S]*?<\/script>/g, "")
+    .replace(/<nav[\s\S]*?<\/nav>/g, "")
+    .replace(/<footer[\s\S]*?<\/footer>/g, "")
+    .replace(/\s+/g, " ");
+  return createHash("sha1").update(`${title}\n${desc}\n${body}`).digest("hex").slice(0, 16);
+}
+async function lastmods(entries) {
+  let store = {};
+  try { store = JSON.parse(await readFile(DATES_FILE, "utf8")); } catch {}
+  const next = {};
+  for (const e of entries) {
+    const hash = await contentHash(e.file);
+    const prev = store[e.loc];
+    let date;
+    if (prev && prev.hash === hash) date = prev.date;
+    else if (prev) date = today();                       // content changed since last build
+    else date = [e.floor, ...e.seed.map(gitDate)].filter(Boolean).sort().pop() || today();
+    next[e.loc] = { date, hash };
+  }
+  await writeFile(DATES_FILE, JSON.stringify(next, null, 2) + "\n");
+  return next;
+}
+
 // Static sitemap covering the hand-authored pages plus every generated blog
 // article, so new articles appear in the sitemap automatically on build.
 async function buildSitemap(articles, materials = [], pj = { projects: [], areas: [] }) {
@@ -97,6 +142,20 @@ async function buildSitemap(articles, materials = [], pj = { projects: [], areas
   const arts = articles.map((a) => ({
     loc: `${SITE}/blog/${a.slug}`, freq: "yearly", pri: "0.7", lastmod: a.date,
   }));
+  // Which file each URL is served from, and what to seed its first date from.
+  const pageOf = { "/": "index", "/about": "about", "/portfolio": "portfolio", "/materials": "materials", "/discontinued": "discontinued", "/blog": "blog", "/contact": "contact" };
+  const entries = [...base, ...mats, ...areas, ...projs, ...arts].map((u) => {
+    const path = u.loc.slice(SITE.length);
+    if (pageOf[path]) { const f = `${pageOf[path]}.html`; return { loc: u.loc, file: f, seed: [["--", f]] }; }
+    const [, kind, slug] = path.split("/");
+    const file = `${kind}/${slug}.html`;
+    if (kind === "materials") return { loc: u.loc, file, seed: [["--", "build-materials.mjs"]] };
+    if (kind === "areas") return { loc: u.loc, file, seed: [["--", `content/areas/${slug}.md`]] };
+    if (kind === "projects") return { loc: u.loc, file, seed: [["-S", slug, "--", "data.jsx"], ["--", `content/projects/${slug}.md`]] };
+    return { loc: u.loc, file, seed: [["--", `content/blog/${slug}.md`]], floor: u.lastmod }; // blog: never before its publish date
+  });
+  const dates = await lastmods(entries);
+  for (const u of [...base, ...mats, ...areas, ...projs, ...arts]) u.lastmod = dates[u.loc].date;
   const urls = [...base, ...mats, ...areas, ...projs, ...arts].map((u) =>
     `  <url>\n    <loc>${u.loc}</loc>\n${u.lastmod ? `    <lastmod>${u.lastmod}</lastmod>\n` : ""}    <changefreq>${u.freq}</changefreq>\n    <priority>${u.pri}</priority>\n  </url>`).join("\n");
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
@@ -117,10 +176,10 @@ async function buildAll() {
       articles.forEach((a) => console.log(`  blog/${a.slug}.html`));
       materials.forEach((m) => console.log(`  materials/${m}.html`));
       console.log(`  projects/*.html  (${pj.projects.length})  areas: ${pj.areas.join(", ")}`);
-      return buildSitemap(articles, materials, pj).then(() =>
-        console.log(`  sitemap.xml  (${articles.length} articles, ${materials.length} material pages, ${pj.projects.length} projects, ${pj.areas.length} areas)`));
+      generated = { articles, materials, pj };
     }),
   );
+  let generated = null;
   await Promise.all(tasks);
   // Prerender the React pages into their .html so crawlers that don't run
   // JavaScript see the real content (see prerender.mjs). Runs last: the home
@@ -130,6 +189,10 @@ async function buildAll() {
     const bytes = await prerenderPage(name, files, { extraScripts });
     console.log(`  ${name}.html prerendered  ${(bytes / 1024).toFixed(1)} KB`);
   }
+  // Sitemap last, so lastmod hashes see the final (prerendered) pages.
+  const { articles, materials, pj } = generated;
+  await buildSitemap(articles, materials, pj);
+  console.log(`  sitemap.xml  (${articles.length} articles, ${materials.length} material pages, ${pj.projects.length} projects, ${pj.areas.length} areas)`);
 }
 
 const watch = process.argv.includes("--watch");

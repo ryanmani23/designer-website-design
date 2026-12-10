@@ -83,8 +83,8 @@ function materialsFor(p) {
   return out;
 }
 
-const AREA_OF = { "Highland Park, TX": "highland-park", "University Park, TX": "highland-park", "St. Louis, MO": "st-louis" };
-const AREA_NAME = { "highland-park": "Highland Park & University Park", "st-louis": "St. Louis", "colorado-springs": "Colorado Springs" };
+const AREA_OF = { "Highland Park, TX": "highland-park", "University Park, TX": "highland-park", "St. Louis, MO": "st-louis", "Dallas, TX": "dallas", "Fort Worth, TX": "fort-worth", "Westover Hills, TX": "fort-worth" };
+const AREA_NAME = { "highland-park": "Highland Park & University Park", "st-louis": "St. Louis", "colorado-springs": "Colorado Springs", dallas: "Dallas", "fort-worth": "Fort Worth & Westover Hills" };
 
 const pageSlug = (p) => p.pageSlug || p.slug;
 const gallery = (p) => (p.gallery && p.gallery.length ? p.gallery : [p.image]);
@@ -211,7 +211,7 @@ ${projectCards(more, nearby.length ? `More roofs nearby` : `More projects like t
     image: photos.slice(0, 3).map((s) => `${SITE}/${s}`),
     ...(d.completed ? { dateCreated: d.completed } : {}),
     about: { "@type": "Place", name: p.loc, address: { "@type": "PostalAddress", addressLocality: p.loc.split(",")[0], addressRegion: (p.loc.split(",")[1] || "").trim() } },
-    publisher: { "@id": ORG_ID, "@type": "RoofingContractor", name: "Priority Designer", url: `${SITE}/` },
+    publisher: { "@id": ORG_ID, "@type": "RoofingContractor", name: "Priority Designer · Slate & Tile", url: `${SITE}/` },
   };
 
   return shell({
@@ -283,7 +283,7 @@ function areaPage(doc, all) {
     description: d.description,
     url: `${SITE}/areas/${doc.slug}`,
     areaServed: { "@type": "Place", name: d.place },
-    provider: { "@id": ORG_ID, "@type": "RoofingContractor", name: "Priority Designer", url: `${SITE}/` },
+    provider: { "@id": ORG_ID, "@type": "RoofingContractor", name: "Priority Designer · Slate & Tile", url: `${SITE}/` },
   };
   const extra = [service];
   // Optional local entity for a service-area page (Colorado Springs): no street

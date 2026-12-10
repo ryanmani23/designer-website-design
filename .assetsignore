@@ -24,6 +24,7 @@ worker
 /build-materials.mjs
 /build-projects.mjs
 /prerender.mjs
+/sitemap-dates.json
 /styles.css
 /*.jsx
 
